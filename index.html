@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nitin Mishra — Electronics Engineer & Developer | Dual-Interface Portfolio</title>
+  <meta name="description" content="Dual-interface pixel-art portfolio of Nitin Mishra. Electronics engineer, embedded systems specialist, and full-stack software developer." />
+  <meta name="keywords" content="Nitin Mishra, Electronics Engineer, Embedded Systems, STM32, FreeRTOS, Full-Stack Developer, TypeScript, Rust, KiCad" />
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="tod-night">
+
+  <!-- CRT Scanline and Vignette Effects -->
+  <div class="crt-overlay"></div>
+  <div class="crt-vignette"></div>
+
+  <!-- =========================================================================
+       0. BOOT SCREEN (Initial First Paint & Audio Unlock)
+       ========================================================================= -->
+  <section id="boot-screen" aria-label="System Boot Sequence">
+    <div class="boot-header">
+      <div class="boot-logo-badge">NITIN-OS // ROM v4.19</div>
+      <div>ZFS INTEGRITY: VERIFIED [OK]</div>
+      <div>MEMORY: 64KB EMBEDDED / 32GB HOST</div>
+    </div>
+
+    <div id="boot-log" class="boot-log-container">
+      <!-- Boot lines rendered dynamically via app.js -->
+    </div>
+
+    <div id="boot-prompt-box" class="boot-prompt-box" style="display:none;">
+      <div class="boot-prompt-title">nitin@fedora:~$ sudo dnf install interface</div>
+      <p style="color:var(--text-secondary); font-size:0.88rem; margin-bottom:0.75rem;">Type a command (e.g. <code>sudo dnf home</code>, <code>sudo dnf about</code>, <code>sudo dnf contact</code>, <code>sudo dnf music_playlist</code>) or choose an option:</p>
+      
+      <!-- Interactive Fedora Boot Input -->
+      <div class="boot-input-row" style="display:flex; align-items:center; gap:0.6rem; background:rgba(0,0,0,0.6); border:1px solid var(--accent-cyan); border-radius:var(--radius-sm); padding:0.5rem 0.8rem; margin-bottom:1rem;">
+        <span style="color:var(--accent-cyan); font-family:var(--font-mono); font-weight:700; font-size:0.9rem;">[nitin@fedora ~]$</span>
+        <input type="text" id="boot-terminal-input" autocomplete="off" spellcheck="false" placeholder="sudo dnf home, sudo dnf about, sudo dnf contact, sudo dnf music_playlist, sudo dnf - 1..." style="flex:1; background:transparent; border:none; color:#fff; font-family:var(--font-mono); font-size:0.9rem;" />
+        <button id="boot-run-btn" style="background:rgba(0,242,254,0.15); border:1px solid var(--accent-cyan); color:var(--accent-cyan); font-weight:700; font-size:0.8rem; padding:4px 12px; border-radius:4px; cursor:pointer;">Run ➔</button>
+      </div>
+
+      <!-- Quick Badges -->
+      <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">
+        <button class="boot-quick-chip" onclick="window.app.executeBootCmd('sudo dnf home')">&gt; sudo dnf home</button>
+        <button class="boot-quick-chip" onclick="window.app.executeBootCmd('sudo dnf about')">&gt; sudo dnf about</button>
+        <button class="boot-quick-chip" onclick="window.app.executeBootCmd('sudo dnf contact')">&gt; sudo dnf contact</button>
+        <button class="boot-quick-chip" onclick="window.app.executeBootCmd('sudo dnf music_playlist')">&gt; sudo dnf music_playlist</button>
+        <button class="boot-quick-chip" onclick="window.app.executeBootCmd('sudo dnf skills')">&gt; sudo dnf skills</button>
+        <button class="boot-quick-chip" onclick="window.app.executeBootCmd('sudo dnf projects')">&gt; sudo dnf projects</button>
+      </div>
+
+      <div class="boot-options-grid">
+        <button id="boot-choice-cli" class="boot-btn" tabindex="1">
+          <span class="boot-btn-key">[1]</span>
+          <div class="boot-btn-info">
+            <h4>CLI Mode (eDEX-UI Terminal)</h4>
+            <p>For keyboard warriors &amp; developers who love typing commands</p>
+          </div>
+        </button>
+
+        <button id="boot-choice-gui" class="boot-btn" tabindex="2">
+          <span class="boot-btn-key">[2]</span>
+          <div class="boot-btn-info">
+            <h4>GUI Mode (Fedora Spatial Desktop)</h4>
+            <p>Cozy pixel-art workstation with glass shell &amp; persistent music player</p>
+          </div>
+        </button>
+      </div>
+
+      <div class="boot-footer">
+        <span>Press <strong style="color:var(--term-green)">[1]</strong> or <strong style="color:var(--term-green)">[2]</strong> on keyboard</span>
+        <button id="boot-skip-btn" class="boot-skip-btn">Skip Boot &amp; Enter GUI ➔</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       FULL-SCREEN CLI MODE VIEW
+       ========================================================================= -->
+  <div id="cli-mode-view">
+    <div class="cli-bar">
+      <div><strong>TERMINAL EMULATOR</strong> — nitin@portfolio-workstation</div>
+      <div style="display:flex; gap:0.8rem; align-items:center;">
+        <span style="color:var(--text-dim)">Type 'gui' or click ➔</span>
+        <button id="cli-to-gui-btn" class="cli-switch-btn" onclick="window.app.switchMode('gui')">Switch to GUI Mode 🖥️</button>
+      </div>
+    </div>
+
+    <div id="cli-output" class="cli-output">
+      <!-- Terminal output history goes here -->
+    </div>
+
+    <div class="cli-input-row">
+      <span class="cli-prompt-label">nitin@portfolio:~$</span>
+      <input type="text" id="cli-input" class="cli-input" autocomplete="off" spellcheck="false" placeholder="Type a command (e.g., help, tech_stack, projects, gui)..." />
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       GUI MODE VIEW (Cozy Pixel-Art Bedroom + Persistent Glass Shell)
+       ========================================================================= -->
+  <div id="gui-mode-view">
+
+    <!-- Background Scene Media Container -->
+    <div class="scene-background-container">
+      <!-- Section 1 Home Video -->
+      <video id="bg-media-home" class="scene-media active" src="home.webm" muted loop playsinline autoplay poster="experience.webp"></video>
+      
+      <!-- Section 2 About Video -->
+      <video id="bg-media-about" class="scene-media" src="about.webm" muted loop playsinline></video>
+      
+      <!-- Section 3 Skills Video -->
+      <video id="bg-media-skills" class="scene-media" src="skills.webm" muted loop playsinline></video>
+      
+      <!-- Section 4 Projects Video -->
+      <video id="bg-media-project" class="scene-media" src="project.webm" muted loop playsinline></video>
+      
+      <!-- Section 5 Experience Image -->
+      <img id="bg-media-experience" class="scene-media" src="experience.webp" alt="Corkboard Timeline Scene" />
+      
+      <!-- Section 6 Contact Image -->
+      <img id="bg-media-contact" class="scene-media" src="contact.webp" alt="Notebook Desk Scene" />
+
+      <!-- Ambient Overlay & Lighting Filters -->
+      <div class="scene-bg-overlay"></div>
+    </div>
+
+    <!-- Persistent Top Glass Header -->
+    <header class="gui-top-header">
+      <div class="brand-block">
+        <div class="brand-avatar-badge">NM</div>
+        <div class="brand-text">
+          <h1>Nitin Mishra <span class="role-badge">Electronics & Systems</span></h1>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="gui-nav-tabs" aria-label="Portfolio Navigation">
+        <button class="nav-tab-btn active" data-section="home">
+          <span class="tab-icon">🏠</span> Home
+        </button>
+        <button class="nav-tab-btn" data-section="about">
+          <span class="tab-icon">📖</span> About
+        </button>
+        <button class="nav-tab-btn" data-section="skills">
+          <span class="tab-icon">⚡</span> Skills
+        </button>
+        <button class="nav-tab-btn" data-section="projects">
+          <span class="tab-icon">🚀</span> Projects
+        </button>
+        <button class="nav-tab-btn" data-section="experience">
+          <span class="tab-icon">📌</span> Experience
+        </button>
+        <button class="nav-tab-btn" data-section="contact">
+          <span class="tab-icon">✉️</span> Contact
+        </button>
+      </nav>
+
+      <!-- Quick Actions (CLI Toggle, Floating Terminal, Recruiter View) -->
+      <div class="header-actions">
+        <button id="header-floating-term-btn" class="action-icon-btn term-toggle-btn" title="Toggle Floating Terminal (` or Ctrl+K)">
+          <span>&gt;_</span> Term
+        </button>
+        <button id="header-cli-btn" class="action-icon-btn" title="Switch to Full CLI Mode">
+          💻
+        </button>
+        <button id="header-recruiter-btn" class="action-icon-btn" title="Recruiter Fast Overview">
+          ⚡
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Viewport Content Area -->
+    <main class="gui-main-content">
+
+      <!-- ================= SECTION 1: HOME ================= -->
+      <section id="section-home" class="gui-section active">
+        <div class="glass-panel home-hero-card">
+          <div class="glass-panel-header">
+            <div class="glass-window-controls">
+              <span class="win-dot red"></span>
+              <span class="win-dot yellow"></span>
+              <span class="win-dot green"></span>
+            </div>
+            <div class="pixel-tag">ESTABLISHING SHOT // DESK &amp; MOUNTAIN</div>
+          </div>
+
+          <div class="home-badge-row">
+            <span class="pixel-tag">⚡ HARDWARE &amp; FIRMWARE</span>
+            <span class="pixel-tag">💻 FULL-STACK SOFTWARE</span>
+            <span class="pixel-tag">☕ LO-FI &amp; CIRCUITS</span>
+          </div>
+
+          <h2 class="home-hero-title">Nitin Mishra</h2>
+          <p class="home-hero-subtitle">
+            Electronics Engineer · Systems Architect · Full-Stack Developer. Designing resilient embedded firmware, multi-layer PCBs, and reactive web platforms.
+          </p>
+
+          <div class="home-cta-grid">
+            <button id="home-explore-btn" class="cta-btn-primary">
+              <span>Explore Studio</span> ➔
+            </button>
+            <button id="home-projects-btn" class="cta-btn-secondary">
+              <span>View Case Studies</span> 🚀
+            </button>
+            <button id="home-terminal-btn" class="cta-btn-secondary">
+              <span>Open Terminal (` or Ctrl+K)</span> ⌨️
+            </button>
+            <button id="home-resume-btn" class="cta-btn-secondary">
+              <span>Resume PDF</span> 📄
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SECTION 2: ABOUT ================= -->
+      <section id="section-about" class="gui-section">
+        <div class="glass-panel">
+          <div class="glass-panel-header">
+            <div class="glass-window-controls">
+              <span class="win-dot red"></span>
+              <span class="win-dot yellow"></span>
+              <span class="win-dot green"></span>
+            </div>
+            <div class="glass-title">📖 about.me — Nitin Mishra</div>
+          </div>
+
+          <div class="about-grid">
+            <div class="about-bio-text">
+              <p>
+                I am an Electronics &amp; Communication Engineer with a strong passion for low-level firmware, real-time embedded systems, and clean web architecture.
+              </p>
+              <p>
+                My work spans from designing 4-layer ARM Cortex-M PCB schematics and optimizing CMSIS-NN DSP filters to writing resilient distributed services in TypeScript, Rust, and Node.js.
+              </p>
+              <div class="about-motto-quote">
+                "Code. Circuit. Coffee. Repeat."
+              </div>
+              <h4 style="font-size:0.9rem; color:var(--accent-cyan); margin-top:1.2rem;">Currently Tinkering &amp; Mastering:</h4>
+              <div class="learning-chips">
+                <span class="learning-chip">🦀 Rust Embedded &amp; async-embedded</span>
+                <span class="learning-chip">🔬 TinyML &amp; Edge Inference</span>
+                <span class="learning-chip">⚡ RISC-V Microarchitecture</span>
+                <span class="learning-chip">🎨 WebGPU &amp; Canvas Shaders</span>
+              </div>
+            </div>
+
+            <div class="interactive-shelf-box">
+              <h4 style="font-size:0.9rem; color:var(--accent-amber); margin-bottom:0.5rem;">📚 Bookshelf &amp; Bench Discoveries</h4>
+              
+              <div class="shelf-item-card" onclick="window.app.triggerAchievement('Custom Hardware', 'Inspected custom mechanical keyboard build!')">
+                <h4>⌨️ Custom Mechanical Keyboard</h4>
+                <p>Designed custom PCB with ATmega32U4 microcontroller and custom QMK firmware.</p>
+              </div>
+
+              <div class="shelf-item-card" onclick="window.app.triggerAchievement('Hardware Debugger', 'Inspected 100MHz logic analyzer setup!')">
+                <h4>🔬 100MHz Digital Logic Rig</h4>
+                <p>Captured transient I2C bus arbitration collisions and solved microsecond race conditions.</p>
+              </div>
+
+              <div class="shelf-item-card" onclick="window.app.triggerAchievement('Audio Geek', 'Inspected analog subtractive synthesizer!')">
+                <h4>🎹 CyberSynth Audio Worklet</h4>
+                <p>Engineered polyphonic 8-voice subtractive synthesizer with custom band-limited BLEP oscillators.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SECTION 3: SKILLS ================= -->
+      <section id="section-skills" class="gui-section">
+        <div class="skills-monitors-container">
+          
+          <!-- Left Monitor: Software & Systems -->
+          <div class="monitor-frame">
+            <div class="monitor-top-bar">
+              <span style="color:var(--accent-cyan)">🖥️ MONITOR_01 // SOFTWARE &amp; SYSTEMS</span>
+              <span style="color:var(--term-green)">ONLINE [60 FPS]</span>
+            </div>
+            
+            <canvas id="canvas-osc-left" class="monitor-canvas-trace" width="400" height="48"></canvas>
+
+            <div class="skills-list-grid">
+              <div class="skill-row">
+                <div class="skill-info-row">
+                  <span><strong>C / C++ (C++20)</strong> — Firmware &amp; Algorithms</span>
+                  <span style="color:var(--accent-cyan)">92%</span>
+                </div>
+                <div class="skill-bar-track"><div class="skill-bar-fill" style="width:92%"></div></div>
+              </div>
+
+              <div class="skill-row">
+                <div class="skill-info-row">
+                  <span><strong>TypeScript / JavaScript</strong> — Modern Web &amp; Node</span>
+                  <span style="color:var(--accent-cyan)">95%</span>
+                </div>
+                <div class="skill-bar-track"><div class="skill-bar-fill" style="width:95%"></div></div>
+              </div>
+
+              <div class="skill-row">
+                <div class="skill-info-row">
+                  <span><strong>Python &amp; AsyncIO</strong> — Data &amp; Test Automation</span>
+                  <span style="color:var(--accent-cyan)">90%</span>
+                </div>
+                <div class="skill-bar-track"><div class="skill-bar-fill" style="width:90%"></div></div>
+              </div>
+
+              <div class="skill-row">
+                <div class="skill-info-row">
+                  <span><strong>Rust</strong> — Systems &amp; Concurrency</span>
+                  <span style="color:var(--accent-cyan)">82%</span>
+                </div>
+                <div class="skill-bar-track"><div class="skill-bar-fill" style="width:82%"></div></div>
+              </div>
+
+              <div class="skill-row">
+                <div class="skill-info-row">
+                  <span><strong>Docker, Linux &amp; CI/CD</strong> — DevOps Toolchain</span>
+                  <span style="color:var(--accent-cyan)">89%</span>
+                </div>
+                <div class="skill-bar-track"><div class="skill-bar-fill" style="width:89%"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Monitor: Hardware & Embedded -->
+          <div class="monitor-frame">
+            <div class="monitor-top-bar">
+              <span style="color:var(--accent-amber)">⚡ MONITOR_02 // HARDWARE &amp; SILICON</span>
+              <span style="color:var(--term-amber)">PROBE ACTIVE</span>
+            </div>
+
+            <canvas id="canvas-osc-right" class="monitor-canvas-trace" width="400" height="48"></canvas>
+
+            <div class="skills-list-grid">
+              <div class="skill-row">
+                <div class="skill-info-row">
+                  <span><strong>STM32 &amp; ARM Cortex-M</strong> — Bare-metal, DMA, HAL</span>
+                  <span style="color:var(--accent-amber)">94%</span>
+                </div>
+                <div class="skill-bar-track"><div class="skill-bar-fill hardware" style="width:94%"></div></div>
+              </div>
+
+              <div class="skill-row">
+                <div class="skill-info-row">
+                  <span><strong>ESP32 &amp; FreeRTOS</strong> — Dual-core &amp; Wireless</span>
+                  <span style="color:var(--accent-amber)">92%</span>
+                </div>
+                <div class="skill-bar-track"><div class="skill-bar-fill hardware" style="width:92%"></div></div>
+              </div>
+
+              <div class="skill-row">
+                <div class="skill-info-row">
+                  <span><strong>KiCad &amp; PCB Design</strong> — Multi-layer routing</span>
+                  <span style="color:var(--accent-amber)">88%</span>
+                </div>
+                <div class="skill-bar-track"><div class="skill-bar-fill hardware" style="width:88%"></div></div>
+              </div>
+
+              <div class="skill-row">
+                <div class="skill-info-row">
+                  <span><strong>Protocols (I2C, SPI, UART, CAN)</strong> — Timing &amp; Bus</span>
+                  <span style="color:var(--accent-amber)">96%</span>
+                </div>
+                <div class="skill-bar-track"><div class="skill-bar-fill hardware" style="width:96%"></div></div>
+              </div>
+
+              <div class="skill-row">
+                <div class="skill-info-row">
+                  <span><strong>Oscilloscopes &amp; SMT Assembly</strong> — Hardware Lab</span>
+                  <span style="color:var(--accent-amber)">90%</span>
+                </div>
+                <div class="skill-bar-track"><div class="skill-bar-fill hardware" style="width:90%"></div></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ================= SECTION 4: PROJECTS ================= -->
+      <section id="section-projects" class="gui-section">
+        <div class="glass-panel">
+          <div class="glass-panel-header">
+            <div class="glass-window-controls">
+              <span class="win-dot red"></span>
+              <span class="win-dot yellow"></span>
+              <span class="win-dot green"></span>
+            </div>
+            <div class="glass-title">🚀 Featured Projects &amp; Hardware Case Studies</div>
+          </div>
+
+          <div class="projects-corkboard-grid">
+            
+            <!-- Project 1 -->
+            <div class="project-card" data-project-id="neural-scope">
+              <span class="project-pin">📌</span>
+              <div>
+                <div class="project-card-header">
+                  <span class="pixel-tag">EMBEDDED ML</span>
+                  <h3>🔬 NeuralScope Edge AI</h3>
+                </div>
+                <p class="project-tagline">Real-time acoustic fault detection on ARM Cortex-M4 microcontroller.</p>
+                <div class="project-tags-row">
+                  <span class="project-tag">C++</span>
+                  <span class="project-tag">FreeRTOS</span>
+                  <span class="project-tag">TinyML</span>
+                  <span class="project-tag">STM32F4</span>
+                </div>
+              </div>
+              <div class="project-card-footer">
+                <span class="view-study-btn">Read Case Study ➔</span>
+                <span style="font-size:0.75rem; color:var(--accent-green)">97.4% Acc</span>
+              </div>
+            </div>
+
+            <!-- Project 2 -->
+            <div class="project-card" data-project-id="retro-os-kernel">
+              <span class="project-pin">📌</span>
+              <div>
+                <div class="project-card-header">
+                  <span class="pixel-tag">SYSTEMS &amp; WEB</span>
+                  <h3>💻 RetroOS Web Kernel</h3>
+                </div>
+                <p class="project-tagline">Interactive simulated operating system micro-kernel with virtual filesystem.</p>
+                <div class="project-tags-row">
+                  <span class="project-tag">TypeScript</span>
+                  <span class="project-tag">WASM</span>
+                  <span class="project-tag">Web Workers</span>
+                </div>
+              </div>
+              <div class="project-card-footer">
+                <span class="view-study-btn">Read Case Study ➔</span>
+                <span style="font-size:0.75rem; color:var(--accent-green)">60 FPS Stream</span>
+              </div>
+            </div>
+
+            <!-- Project 3 -->
+            <div class="project-card" data-project-id="omni-trace-iot">
+              <span class="project-pin">📌</span>
+              <div>
+                <div class="project-card-header">
+                  <span class="pixel-tag">IOT &amp; TELEMETRY</span>
+                  <h3>📡 OmniTrace Smart Gateway</h3>
+                </div>
+                <p class="project-tagline">High-throughput CAN/Modbus to Cloud MQTT bridge with local Flash buffer.</p>
+                <div class="project-tags-row">
+                  <span class="project-tag">Rust</span>
+                  <span class="project-tag">ESP32-S3</span>
+                  <span class="project-tag">MQTT</span>
+                  <span class="project-tag">Docker</span>
+                </div>
+              </div>
+              <div class="project-card-footer">
+                <span class="view-study-btn">Read Case Study ➔</span>
+                <span style="font-size:0.75rem; color:var(--accent-green)">45M+ Packets</span>
+              </div>
+            </div>
+
+            <!-- Project 4 -->
+            <div class="project-card" data-project-id="cybersynth-dsp">
+              <span class="project-pin">📌</span>
+              <div>
+                <div class="project-card-header">
+                  <span class="pixel-tag">AUDIO WORKLET</span>
+                  <h3>🎹 CyberSynth Web Synthesizer</h3>
+                </div>
+                <p class="project-tagline">8-voice polyphonic subtractive synthesizer with custom oscillators &amp; filters.</p>
+                <div class="project-tags-row">
+                  <span class="project-tag">Web Audio</span>
+                  <span class="project-tag">AudioWorklet</span>
+                  <span class="project-tag">Canvas</span>
+                </div>
+              </div>
+              <div class="project-card-footer">
+                <span class="view-study-btn">Read Case Study ➔</span>
+                <span style="font-size:0.75rem; color:var(--accent-green)">&lt;5ms Latency</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SECTION 5: EXPERIENCE ================= -->
+      <section id="section-experience" class="gui-section">
+        <div class="glass-panel">
+          <div class="glass-panel-header">
+            <div class="glass-window-controls">
+              <span class="win-dot red"></span>
+              <span class="win-dot yellow"></span>
+              <span class="win-dot green"></span>
+            </div>
+            <div class="glass-title">📌 Career Timeline &amp; Engineering Milestones</div>
+          </div>
+
+          <div class="timeline-corkboard">
+            
+            <!-- Entry 1 -->
+            <div class="timeline-entry-card">
+              <div class="timeline-pin-dot"></div>
+              <div class="timeline-header">
+                <div>
+                  <h3 class="timeline-role-title">Lead Embedded &amp; Full-Stack Systems Engineer</h3>
+                  <div class="timeline-company">Aether Dynamics &amp; Robotics Labs</div>
+                </div>
+                <span class="timeline-period">2023 — Present</span>
+              </div>
+              <ul class="timeline-highlights">
+                <li>Architected multi-core ESP32-S3 and STM32 firmware for autonomous telemetry rovers.</li>
+                <li>Engineered real-time browser control station using WebSockets and low-latency WebRTC video.</li>
+                <li>Reduced fleet packet loss from 4.2% to 0.03% with custom reliable UDP framing.</li>
+              </ul>
+            </div>
+
+            <!-- Entry 2 -->
+            <div class="timeline-entry-card">
+              <div class="timeline-pin-dot"></div>
+              <div class="timeline-header">
+                <div>
+                  <h3 class="timeline-role-title">Firmware &amp; IoT Software Developer</h3>
+                  <div class="timeline-company">Nexus IoT Solutions</div>
+                </div>
+                <span class="timeline-period">2021 — 2023</span>
+              </div>
+              <ul class="timeline-highlights">
+                <li>Designed 4-layer PCB layout for smart energy metering nodes with Modbus and RS-485 interfaces.</li>
+                <li>Authored FreeRTOS tasks and low-power sleep state machines cutting standby power drain by 65%.</li>
+                <li>Built internal automated hardware-in-the-loop (HIL) test suites with Python and logic analyzers.</li>
+              </ul>
+            </div>
+
+            <!-- Entry 3 -->
+            <div class="timeline-entry-card">
+              <div class="timeline-pin-dot"></div>
+              <div class="timeline-header">
+                <div>
+                  <h3 class="timeline-role-title">Junior Electronics Engineer &amp; Web Developer</h3>
+                  <div class="timeline-company">MicroCore Technologies</div>
+                </div>
+                <span class="timeline-period">2019 — 2021</span>
+              </div>
+              <ul class="timeline-highlights">
+                <li>Programmed 8-bit and 32-bit AVR / PIC microcontrollers for industrial motor controllers.</li>
+                <li>Developed customer diagnostic web portal with JavaScript and Node.js for live telemetry.</li>
+              </ul>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SECTION 6: CONTACT ================= -->
+      <section id="section-contact" class="gui-section">
+        <div class="glass-panel">
+          <div class="glass-panel-header">
+            <div class="glass-window-controls">
+              <span class="win-dot red"></span>
+              <span class="win-dot yellow"></span>
+              <span class="win-dot green"></span>
+            </div>
+            <div class="glass-title">✉️ Get In Touch // Open Notebook</div>
+          </div>
+
+          <div class="contact-notebook-layout">
+            
+            <!-- Left Notebook Page: Form -->
+            <div class="notebook-page">
+              <form id="contact-form">
+                <div class="form-group">
+                  <label for="c-name">&gt; Your Name / Organization</label>
+                  <input type="text" id="c-name" class="form-input" placeholder="Alex Morgan" required />
+                </div>
+                <div class="form-group">
+                  <label for="c-email">&gt; Email Address</label>
+                  <input type="email" id="c-email" class="form-input" placeholder="alex@company.com" required />
+                </div>
+                <div class="form-group">
+                  <label for="c-msg">&gt; Engineering Problem / Message</label>
+                  <textarea id="c-msg" class="form-textarea" rows="4" placeholder="Let's build hardware firmware or distributed software together..." required></textarea>
+                </div>
+                <button type="submit" class="submit-btn">
+                  <span>Transmit Message</span> 🚀
+                </button>
+              </form>
+
+              <div id="contact-stamp-success" class="contact-stamp-success">
+                ✓ PACKET TRANSMITTED TO NITIN MISHRA
+              </div>
+            </div>
+
+            <!-- Right Info & Socials -->
+            <div class="contact-info-cards">
+              <div style="background:rgba(255,255,255,0.03); border:1px solid var(--border-glass); border-radius:var(--radius-md); padding:1.5rem;">
+                <h3 style="font-size:1.1rem; margin-bottom:0.5rem;">Let's Collaborate</h3>
+                <p style="color:var(--text-secondary); font-size:0.88rem; margin-bottom:1rem;">
+                  Open for full-time engineering roles, technical advisory, and embedded hardware contracting.
+                </p>
+                <div style="font-family:var(--font-mono); font-size:0.85rem; color:var(--accent-cyan); margin-bottom:0.4rem;">
+                  📧 nitin.mishra.work@gmail.com
+                </div>
+                <div style="font-family:var(--font-mono); font-size:0.85rem; color:var(--accent-amber);">
+                  📍 India / Remote Worldwide
+                </div>
+              </div>
+
+              <div class="social-links-grid">
+                <a href="https://github.com" target="_blank" class="social-card-btn">
+                  <span>🐙 GitHub</span>
+                </a>
+                <a href="https://linkedin.com" target="_blank" class="social-card-btn">
+                  <span>💼 LinkedIn</span>
+                </a>
+                <a href="https://x.com" target="_blank" class="social-card-btn">
+                  <span>🐦 X (Twitter)</span>
+                </a>
+                <button onclick="window.app.openResumeModal()" class="social-card-btn" style="cursor:pointer; text-align:left;">
+                  <span>📄 Resume CV</span>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Persistent Music Player Widget (Bottom-Left) -->
+    <div class="gui-music-player">
+      <div id="music-playlist-dropdown" class="music-playlist-dropdown">
+        <!-- Filled dynamically -->
+      </div>
+      <canvas id="music-waveform-canvas" class="music-waveform-canvas" width="44" height="24"></canvas>
+      <div class="music-info-marquee">
+        <span id="m-title-text" class="marquee-text">01. Midnight Coffee &amp; Solder [Lo-Fi Chiptune]</span>
+      </div>
+      <div class="music-controls-row">
+        <button id="m-prev-btn" class="m-ctrl-btn" title="Previous Track">⏮</button>
+        <button id="m-play-btn" class="m-ctrl-btn" title="Play/Pause">▶</button>
+        <button id="m-next-btn" class="m-ctrl-btn" title="Next Track">⏭</button>
+        <button id="m-playlist-btn" class="m-ctrl-btn" title="Playlist">📋</button>
+        <button id="m-mute-btn" class="m-ctrl-btn" title="Mute/Unmute">🔊</button>
+      </div>
+    </div>
+
+    <!-- Persistent Status Bar Widget (Bottom-Right) -->
+    <div class="gui-status-bar">
+      <div id="status-clock-text" class="status-clock">🕒 10:47:00</div>
+      <div style="color:var(--accent-green)">🟢 Open to Work</div>
+      <div id="status-pixel-pet" class="status-pet" title="Click to interact with your companion!">
+        <div id="pet-speech-bubble" class="pet-bubble">Meow! Oscilloscopes ready! ⚡</div>
+        <span class="pixel-cat-icon">🐱</span>
+      </div>
+    </div>
+
+    <!-- Floating Draggable Terminal in GUI -->
+    <div id="floating-terminal">
+      <div id="floating-term-titlebar" class="term-titlebar">
+        <span>terminal — nitin@portfolio [GUI Shell]</span>
+        <button id="floating-term-close" class="term-window-close" title="Close Terminal">×</button>
+      </div>
+      <div id="floating-term-output" class="floating-term-body">
+        <div class="term-line"><span class="term-title">=== FLOATING TERMINAL SESSION ===</span></div>
+        <div class="term-line"><span class="term-dim">Type 'help' for commands, 'projects' for case studies.</span></div>
+      </div>
+      <div class="floating-term-input-row">
+        <span style="color:var(--term-green); font-size:0.9rem;">&gt;</span>
+        <input type="text" id="floating-term-input" class="floating-term-input" autocomplete="off" spellcheck="false" placeholder="type a command..." />
+      </div>
+    </div>
+
+  </div>
+
+  <!-- =========================================================================
+       PROJECT CASE STUDY MODAL
+       ========================================================================= -->
+  <div id="project-modal-backdrop" class="modal-backdrop">
+    <div class="case-study-modal">
+      <div class="modal-header">
+        <div>
+          <h3 id="modal-project-title" style="font-size:1.4rem; color:#fff;">Project Title</h3>
+          <p id="modal-project-tagline" style="color:var(--accent-cyan); font-size:0.9rem;">Tagline</p>
+        </div>
+        <button id="modal-close-btn" class="modal-close-btn">×</button>
+      </div>
+
+      <div class="case-study-section">
+        <h4>⚡ Problem Statement</h4>
+        <p id="modal-project-problem"></p>
+      </div>
+
+      <div class="case-study-section">
+        <h4>🛠️ Engineering Approach &amp; Architecture</h4>
+        <p id="modal-project-approach"></p>
+      </div>
+
+      <div class="case-study-section">
+        <h4>📊 Measurable Outcome &amp; Impact</h4>
+        <p id="modal-project-outcome"></p>
+      </div>
+
+      <div id="modal-project-metrics" class="metrics-row"></div>
+
+      <div style="display:flex; justify-content:flex-end; gap:1rem; margin-top:1.5rem;">
+        <a id="modal-project-repo-btn" href="#" target="_blank" class="cta-btn-primary" style="padding:8px 18px; font-size:0.85rem;">
+          View Repository ➔
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       RECRUITER ESSENTIALS QUICK MODAL
+       ========================================================================= -->
+  <div id="recruiter-modal-backdrop" class="modal-backdrop">
+    <div class="case-study-modal">
+      <div class="modal-header">
+        <div>
+          <h3 style="font-size:1.3rem; color:#fff;">⚡ Recruiter &amp; Engineering Lead Quick View</h3>
+          <p style="color:var(--accent-cyan); font-size:0.85rem;">High-level summary of Nitin Mishra's capabilities</p>
+        </div>
+        <button id="recruiter-modal-close" class="modal-close-btn">×</button>
+      </div>
+
+      <div style="font-size:0.9rem; line-height:1.6;">
+        <p style="margin-bottom:0.8rem;">
+          <strong>Core Specialization:</strong> Electronics &amp; Firmware Engineer with strong full-stack software capabilities (STM32, FreeRTOS, C++20, Rust, TypeScript, Node.js, KiCad).
+        </p>
+        <p style="margin-bottom:0.8rem;">
+          <strong>Experience:</strong> 5+ years building autonomous robotics telemetry, low-latency DSP audio software, and distributed telemetry gateways.
+        </p>
+        <p style="margin-bottom:0.8rem;">
+          <strong>Key Highlights:</strong> 45M+ IoT packets handled with zero data loss, real-time TinyML fault detection running on 64KB RAM.
+        </p>
+      </div>
+
+      <div style="display:flex; gap:1rem; margin-top:1.5rem; justify-content:flex-end;">
+        <button onclick="window.app.openResumeModal(); document.getElementById('recruiter-modal-backdrop').classList.remove('open');" class="cta-btn-primary" style="padding:8px 16px; font-size:0.85rem;">
+          📄 View Resume
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       RESUME PREVIEW MODAL
+       ========================================================================= -->
+  <div id="resume-modal-backdrop" class="modal-backdrop">
+    <div class="case-study-modal">
+      <div class="modal-header">
+        <div>
+          <h3 style="font-size:1.3rem; color:#fff;">📄 Curriculum Vitae — Nitin Mishra</h3>
+          <p style="color:var(--accent-cyan); font-size:0.85rem;">Electronics &amp; Software Systems Engineer</p>
+        </div>
+        <button id="resume-modal-close" class="modal-close-btn">×</button>
+      </div>
+
+      <div style="background:rgba(255,255,255,0.03); padding:1.5rem; border-radius:var(--radius-md); font-size:0.9rem;">
+        <h4 style="color:var(--accent-amber); margin-bottom:0.4rem;">Summary</h4>
+        <p style="margin-bottom:1rem;">
+          5+ years building embedded firmware, IoT edge telemetry, and reactive full-stack web applications. Proven track record in ARM Cortex-M optimization, low-power state machines, and hardware-in-the-loop verification.
+        </p>
+
+        <h4 style="color:var(--accent-amber); margin-bottom:0.4rem;">Education</h4>
+        <p style="margin-bottom:1rem;">
+          Bachelor of Technology (B.Tech) in Electronics &amp; Communication Engineering.
+        </p>
+
+        <h4 style="color:var(--accent-amber); margin-bottom:0.4rem;">Contact</h4>
+        <p>Email: nitin.mishra.work@gmail.com | Location: Remote / India</p>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; margin-top:1.5rem;">
+        <a href="mailto:nitin.mishra.work@gmail.com?subject=Interview%20Inquiry%20-%20Nitin%20Mishra" class="cta-btn-primary" style="padding:8px 18px; font-size:0.85rem;">
+          ✉️ Request Full PDF via Email ➔
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container"></div>
+
+  <!-- Application Scripts -->
+  <script src="js/data.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/terminal.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

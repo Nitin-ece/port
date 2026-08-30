@@ -1,0 +1,122 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Press+Start+2P&family=VT323&family=Silkscreen:wght@400;700&family=Pixelify+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+@import "@xterm/xterm/css/xterm.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-dark: #06090e;
+  --bg-glass: rgba(6, 12, 24, 0.55);
+  --border-glass: rgba(0, 242, 254, 0.28);
+  --border-glass-bright: rgba(0, 242, 254, 0.65);
+  --font-ibm-sans: 'IBM Plex Sans', sans-serif;
+  --font-ibm-mono: 'IBM Plex Mono', monospace;
+  --font-space-grotesk: 'Space Grotesk', sans-serif;
+  --font-pixel: 'Press Start 2P', monospace;
+  --font-pixel-term: 'VT323', monospace;
+  --font-silkscreen: 'Silkscreen', monospace;
+  --font-pixelify: 'Pixelify Sans', sans-serif;
+}
+
+/* Time of Day Lighting Overlays */
+body.tod-morning .scene-bg-overlay { background: radial-gradient(circle at 75% 25%, rgba(255, 180, 100, 0.15), transparent 70%); }
+body.tod-day .scene-bg-overlay { background: transparent; }
+body.tod-golden .scene-bg-overlay { background: radial-gradient(circle at 60% 40%, rgba(255, 140, 50, 0.22), rgba(30, 10, 50, 0.3) 80%); }
+body.tod-night .scene-bg-overlay { background: radial-gradient(circle at 50% 50%, rgba(10, 15, 40, 0.35), rgba(4, 6, 15, 0.65) 90%); }
+body.tod-cyber .scene-bg-overlay { background: linear-gradient(135deg, rgba(255, 0, 128, 0.12), rgba(0, 255, 255, 0.12)); }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-dark);
+  color: #e6f1ff;
+  font-family: var(--font-ibm-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Pixel Art Rendering */
+.pixel-art {
+  image-rendering: pixelated;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: crisp-edges;
+}
+
+/* CRT Scanline and Vignette Effects */
+.crt-overlay {
+  pointer-events: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 9999;
+  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.22) 50%),
+              linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+  background-size: 100% 3px, 3px 100%;
+  opacity: 0.6;
+}
+
+.crt-vignette {
+  pointer-events: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 9998;
+  background: radial-gradient(circle at center, transparent 68%, rgba(0, 0, 0, 0.8) 100%);
+}
+
+/* Custom Scrollbar for Terminal and Glass Cards */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.3);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(120, 180, 255, 0.25);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 242, 254, 0.5);
+}
+
+@keyframes marquee {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  display: inline-block;
+  white-space: nowrap;
+  animation: marquee 14s linear infinite;
+}
+
+/* Glassmorphic Terminal Utilities */
+.glass-panel {
+  background: rgba(6, 12, 24, 0.6);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid rgba(0, 242, 254, 0.28);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5), inset 0 1px 1px 0 rgba(255, 255, 255, 0.1), 0 0 20px rgba(0, 242, 254, 0.12);
+}
+
+.glass-panel-subtle {
+  background: rgba(6, 12, 24, 0.45);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(0, 242, 254, 0.2);
+}
+
+.text-glow-cyan {
+  text-shadow: 0 0 8px rgba(0, 242, 254, 0.6), 0 0 16px rgba(0, 242, 254, 0.3);
+}
+
+.text-glow-green {
+  text-shadow: 0 0 8px rgba(57, 255, 20, 0.6), 0 0 16px rgba(57, 255, 20, 0.3);
+}
+
